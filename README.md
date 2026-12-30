@@ -34,6 +34,10 @@ Mẫu hai đồng hồ tròn (bản đồ trong ảnh được làm mờ để c
 
 ![Biển tốc độ và chỉ dẫn trên HUD](images/hud-xe.jpg)
 
+**BimTube** trên màn iDrive, tên video đủ dấu tiếng Việt:
+
+![BimTube trên màn hình xe](images/bimtube-xe.jpg)
+
 Một số mẫu khác của Big Map (ảnh dựng trên máy, bản đồ và số liệu là mẫu):
 
 | Original blue | Audi |
