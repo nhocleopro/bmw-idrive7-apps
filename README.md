@@ -2,6 +2,8 @@
 
 Bốn app tiếng Việt cho màn hình BMW iDrive 7 (MGU), cài qua [MGU Store](https://github.com/robertnisipeanu/mgu-store).
 
+**Đã test trên X3 G01 LCI.**
+
 ## Cài trên xe
 
 Xe cần có MGU Store và internet (ví dụ hotspot điện thoại).
@@ -64,7 +66,7 @@ map và đồng hồ. App iOS không nằm trong repo này.
 
 ## Lưu ý
 
-- Bạn tự chịu rủi ro khi cài. Thử lần đầu khi xe đỗ. Các app mới chạy trên rất ít xe.
+- Bạn tự chịu rủi ro khi cài. Thử lần đầu khi xe đỗ. Các đời xe khác X3 G01 LCI chưa được kiểm chứng.
 - `bmw-voice` và `jap-ridetube-d` là dịch vụ chạy quyền root.
 - Trợ lý BMW gửi tiếng nói của bạn tới Google Gemini khi bạn bấm nút Mic.
 - App không chính thức, không liên quan tới BMW, Google, YouTube hay Apple.
