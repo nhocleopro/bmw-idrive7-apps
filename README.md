@@ -15,7 +15,7 @@ Xe cần có MGU Store và internet (ví dụ hotspot điện thoại).
 | App | Làm gì | Cần thêm |
 |---|---|---|
 | **HUD Widgets** | Hiện tên bài hát vừa chuyển trên kính lái (HUD) | cluster-render. Muốn hiện biển tốc độ, biển báo, dẫn đường: **cài thêm app iOS** |
-| **Big Map** (bản thử nghiệm) | Map CarPlay / Android Auto phủ cụm đồng hồ 12.3", 27 mẫu đồng hồ | cluster-render và Maps on cluster. Muốn hiện biển tốc độ, biển báo, dẫn đường: HUD Widgets và **app iOS** |
+| **Big Map** | Map CarPlay / Android Auto phủ cụm đồng hồ 12.3", 27 mẫu đồng hồ | cluster-render và Maps on cluster. Muốn hiện biển tốc độ, biển báo, dẫn đường: HUD Widgets và **app iOS** |
 | **BimTube** | Xem YouTube trên màn iDrive, tên video đủ dấu tiếng Việt | `mgu-inputgate` |
 | **Trợ lý BMW** | Bấm nút Mic trên vô-lăng rồi ra lệnh bằng tiếng Việt | Gemini API key của bạn |
 

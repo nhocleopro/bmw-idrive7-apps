@@ -1,6 +1,6 @@
-# Big Map (`map_to`), bản thử
+# Big Map (`map_to`)
 
-> **Bản thử nghiệm.** Thử lần đầu khi xe đỗ. Bấm **Big map** trong app là mọi thứ về như cũ. Biển tốc độ, biển báo và dẫn đường cần thêm HUD Widgets và app iOS trên iPhone.
+> Thử lần đầu khi xe đỗ. Bấm **Big map** trong app là mọi thứ về như cũ. Biển tốc độ, biển báo và dẫn đường cần thêm HUD Widgets và app iOS trên iPhone.
 
 ![Original blue](previews/stock.png)
 
