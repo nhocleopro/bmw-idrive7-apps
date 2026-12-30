@@ -1,0 +1,10 @@
+Big Map (map_to), GPL-3.0-or-later. Copyright (C) 2026 nhocleopro.
+- geometry.js: the outline of the KOMBI4 dials from Cockpit+ (Hyperionism/idrive7-cockpit-plus, commit 1cf6183), GPL-3.0.
+- cluster_render_text.js: robertnisipeanu/idrive-apps, GPL-3.0-or-later. cluster_render_client.js, cluster_map_layouts.js: the same, MPL-2.0.
+- watch.js: Check Control handling after idv7lol (ALMSTRA/idv7lol), GPL-3.0-or-later. pages.js: the BC button's bit as found by Cockpit+.
+- letters/: Barlow, Michroma, Titillium Web, Saira, Jost, Chakra Petch, Montserrat, Unbounded and Sora, SIL Open Font License 1.1 (OFL-*.txt there).
+- kit/: MGU App Kit (cauliflowermossgrape/idrive7-apps), MIT.
+- design.js BADGE_FS: BMW's M badge, drawn for this app where BMW's own is covered by the map. The M badge is a trade mark of BMW AG.
+Not made, approved or supported by BMW.
+- luxury.js: dials drawn for this app after the general look of other makes' instruments. Their names say which look is meant;
+  no logo, picture or font of theirs is used, and none of them made, approved or supports this app.

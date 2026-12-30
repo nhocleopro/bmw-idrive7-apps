@@ -1,0 +1,778 @@
+{
+  "id": "map_to",
+  "title": "Big Map",
+  "description": "Trial: the phone's map (Maps on cluster) across the instrument cluster, behind a cluster style you pick: BMW's own scales redrawn, round dials, or after other makes. Off until switched on.",
+  "version": "0.14.3",
+  "autostart": true,
+  "vendor": "custom",
+  "loggingId": "OABM",
+  "iconGlyph": "map",
+  "signals": {
+    "de.bmw.infotainment.displaydataserver.DisplayDataServer": {
+      "_optional": "cruise control: its set speed; the big map can step aside",
+      "_instances": "1",
+      "functionalLibraryData": "rs"
+    },
+    "de.bmw.infotainment.KombiIF": {
+      "_optional": "Check Control messages: their pop-up's place kept free; range and fuel",
+      "statusMenuCCMessage": "rs",
+      "statusRangeTankStatus": "rs",
+      "statusBordcomputerAverage": "rs",
+      "statusBordcomputerTravelData": "rs"
+    },
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "_optional": "the speed",
+      "statusCarSpeed2": "rs"
+    },
+    "de.bmw.infrastructure.VehicleInformation": {
+      "_optional": "the gear",
+      "statusGearboxDrive": "s",
+      "DataPowerTrain2": "s"
+    },
+    "de.bmw.infotainment.misc.MDrive": {
+      "_optional": "S / M by the gear",
+      "dataDisplayGearbox": "s"
+    },
+    "de.bmw.infotainment.vehicle.CDS": {
+      "_optional": "oil and coolant temperature",
+      "statusEngineTemperature": "rs",
+      "statusEngineSpeed2": "rs"
+    },
+    "de.bmw.infrastructure.EnvironmentalInformation": {
+      "_optional": "outside temperature",
+      "ExteriorTemperature": "s"
+    },
+    "de.bmw.infotainment.vehicle.TPMS": {
+      "_optional": "tyre pressures and temperatures",
+      "statusTyrePressure": "rs",
+      "statusTyreTemperature": "rs"
+    },
+    "de.bmw.infotainment.drivingexcitement.FES": {
+      "_optional": "torque, power and boost",
+      "statusActualValueTorque2": "rs",
+      "statusSwitchDriveDynamicSport2": "rs"
+    },
+    "de.bmw.infotainment.vehicle.CDS2": {
+      "_optional": "G-force",
+      "statusLongitudinalAccelerationMassCenter": "rs",
+      "statusLateralAccelerationMassCenter": "rs"
+    },
+    "de.bmw.body.Light": {
+      "_optional": "the BC button on the stalk",
+      "IndicatorSteeringColumn": "s",
+      "IndicatorSteeringColumnComplete": "s"
+    },
+    "de.bmw.infotainment.hmi.hmimediastate.HmiMediaState": {
+      "_optional": "now playing",
+      "_instances": "HMI_CID",
+      "playerMetadata": "rs"
+    },
+    "de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer": {
+      "_optional": "now playing",
+      "_instances": "CarPlayMedia",
+      "currentItemMetadata": "rs"
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "Big Map",
+      "buttons": [
+        [
+          "BTN_MAP",
+          "Big map on / off"
+        ],
+        [
+          "BTN_DIALS",
+          "Next style"
+        ],
+        [
+          "BTN_PAGE",
+          "Next page on the right"
+        ],
+        [
+          "BTN_SETTINGS",
+          "Settings"
+        ]
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "dials",
+      "label": "Cluster style",
+      "type": "choice",
+      "default": "stock",
+      "group": "Cluster style",
+      "options": [
+        [
+          "stock",
+          "Original blue (BMW's scales, redrawn)"
+        ],
+        [
+          "plus",
+          "Original red (BMW's scales, redrawn)"
+        ],
+        [
+          "m",
+          "M (BMW M scales, redrawn)"
+        ],
+        [
+          "gemelli",
+          "Gemelli (two arcs round the map)"
+        ],
+        [
+          "arc",
+          "Arc (a thin lit ring)"
+        ],
+        [
+          "blade",
+          "Blade (a band growing with the value)"
+        ],
+        [
+          "segments",
+          "Segments"
+        ],
+        [
+          "needle",
+          "Needle"
+        ],
+        [
+          "minimal",
+          "Minimal (a fine line and a dot)"
+        ],
+        [
+          "classic",
+          "Classic (amber, chrome ring)"
+        ],
+        [
+          "dots",
+          "Dots"
+        ],
+        [
+          "comet",
+          "Comet"
+        ],
+        [
+          "audi",
+          "Audi style"
+        ],
+        [
+          "audi_rs",
+          "Audi RS style"
+        ],
+        [
+          "porsche",
+          "Porsche style"
+        ],
+        [
+          "porsche_classic",
+          "Porsche Classic style (green print)"
+        ],
+        [
+          "mercedes",
+          "Mercedes style"
+        ],
+        [
+          "ferrari",
+          "Ferrari style (yellow rev counter)"
+        ],
+        [
+          "bentley",
+          "Bentley style"
+        ],
+        [
+          "lamborghini",
+          "Lamborghini style"
+        ],
+        [
+          "curve",
+          "Curve (a bent blade a side)"
+        ],
+        [
+          "sport",
+          "Sport (blue and red brackets)"
+        ],
+        [
+          "volvo",
+          "Volvo style (slim arcs, the map from side to side)"
+        ],
+        [
+          "navi",
+          "Navi (a glowing red arc)"
+        ],
+        [
+          "aviator",
+          "Aviator (cockpit instrument)"
+        ],
+        [
+          "neon",
+          "Neon"
+        ],
+        [
+          "chrono",
+          "Chrono (silver wristwatch)"
+        ]
+      ]
+    },
+    {
+      "key": "theme",
+      "label": "Colours (Arc to Comet)",
+      "type": "choice",
+      "default": "m",
+      "group": "Cluster style",
+      "options": [
+        [
+          "m",
+          "Blue and red"
+        ],
+        [
+          "ice",
+          "Ice"
+        ],
+        [
+          "ember",
+          "Amber"
+        ],
+        [
+          "white",
+          "White"
+        ],
+        [
+          "violet",
+          "Violet"
+        ]
+      ]
+    },
+    {
+      "key": "font",
+      "label": "Font",
+      "type": "choice",
+      "default": "own",
+      "group": "Cluster style",
+      "options": [
+        [
+          "own",
+          "Each style's own"
+        ],
+        [
+          "montserrat",
+          "Montserrat (open, refined)"
+        ],
+        [
+          "unbounded",
+          "Unbounded (wide, bold)"
+        ],
+        [
+          "sora",
+          "Sora (thin, modern)"
+        ]
+      ]
+    },
+    {
+      "key": "page",
+      "label": "Right side",
+      "type": "choice",
+      "default": "own",
+      "group": "Cluster style",
+      "options": [
+        [
+          "own",
+          "My values"
+        ],
+        [
+          "trip",
+          "Trip (average use and speed, distance, time)"
+        ],
+        [
+          "media",
+          "Now playing"
+        ],
+        [
+          "tyres",
+          "Tyre pressures"
+        ],
+        [
+          "sport",
+          "Power, torque and boost"
+        ],
+        [
+          "gforce",
+          "G-force"
+        ]
+      ]
+    },
+    {
+      "key": "speedMatch",
+      "label": "Speed",
+      "type": "choice",
+      "default": "bmw",
+      "group": "Cluster style",
+      "options": [
+        [
+          "bmw",
+          "About as BMW shows it (a little high)"
+        ],
+        [
+          "true",
+          "True speed"
+        ]
+      ]
+    },
+    {
+      "key": "map",
+      "label": "Big map",
+      "type": "choice",
+      "default": "off",
+      "group": "Map",
+      "options": [
+        [
+          "off",
+          "Off (the usual map)"
+        ],
+        [
+          "on",
+          "On"
+        ]
+      ]
+    },
+    {
+      "key": "auto",
+      "label": "Start with the car",
+      "type": "choice",
+      "default": "on",
+      "group": "Map",
+      "options": [
+        [
+          "on",
+          "On (as it was left)"
+        ],
+        [
+          "off",
+          "Off (when the app is opened)"
+        ]
+      ]
+    },
+    {
+      "key": "bottom",
+      "label": "Bottom edge of the map",
+      "type": "choice",
+      "default": "std",
+      "group": "Map",
+      "options": [
+        [
+          "std",
+          "Standard (X3)"
+        ],
+        [
+          "low",
+          "Lower: also over BMW's white line (G30)"
+        ]
+      ]
+    },
+    {
+      "key": "shade",
+      "label": "Shade over the map behind the values",
+      "type": "choice",
+      "default": "light",
+      "group": "Map",
+      "options": [
+        [
+          "light",
+          "Light (the map well seen)"
+        ],
+        [
+          "strong",
+          "Strong (for a light map by day)"
+        ]
+      ]
+    },
+    {
+      "key": "limitSign",
+      "label": "Speed limit sign",
+      "type": "choice",
+      "default": "phone",
+      "group": "Map",
+      "options": [
+        [
+          "phone",
+          "From the phone (Halo HUD)"
+        ],
+        [
+          "bmw",
+          "BMW's own"
+        ]
+      ]
+    },
+    {
+      "key": "roadSign",
+      "label": "Road signs beside the speed limit",
+      "type": "choice",
+      "default": "on",
+      "group": "Map",
+      "options": [
+        [
+          "on",
+          "On (from Halo HUD)"
+        ],
+        [
+          "off",
+          "Off"
+        ]
+      ]
+    },
+    {
+      "key": "roadSignFrom",
+      "label": "Road signs: show from",
+      "type": "choice",
+      "default": "300",
+      "group": "Map",
+      "options": [
+        [
+          "150",
+          "150 m"
+        ],
+        [
+          "300",
+          "300 m"
+        ],
+        [
+          "500",
+          "500 m"
+        ]
+      ]
+    },
+    {
+      "key": "navPage",
+      "label": "Navigation while CarPilot guides",
+      "type": "choice",
+      "default": "on",
+      "group": "Right side",
+      "options": [
+        [
+          "on",
+          "On (arrow, distance, time and way left)"
+        ],
+        [
+          "off",
+          "Off"
+        ]
+      ]
+    },
+    {
+      "key": "bcButton",
+      "label": "BC button on the stalk",
+      "type": "choice",
+      "default": "on",
+      "group": "Right side",
+      "options": [
+        [
+          "on",
+          "Next page on the right"
+        ],
+        [
+          "off",
+          "Leave it to BMW"
+        ]
+      ]
+    },
+    {
+      "key": "row1",
+      "label": "My values: large",
+      "type": "choice",
+      "default": "gear",
+      "group": "Right side",
+      "options": [
+        [
+          "gear",
+          "Gear"
+        ],
+        [
+          "range",
+          "Range"
+        ],
+        [
+          "fuel",
+          "Fuel in tank"
+        ],
+        [
+          "oil",
+          "Oil temperature"
+        ],
+        [
+          "coolant",
+          "Coolant temperature"
+        ],
+        [
+          "outside",
+          "Outside temperature"
+        ],
+        [
+          "boost",
+          "Boost"
+        ],
+        [
+          "off",
+          "Nothing"
+        ]
+      ]
+    },
+    {
+      "key": "row2",
+      "label": "My values: line 1",
+      "type": "choice",
+      "default": "range",
+      "group": "Right side",
+      "options": [
+        [
+          "gear",
+          "Gear"
+        ],
+        [
+          "range",
+          "Range"
+        ],
+        [
+          "fuel",
+          "Fuel in tank"
+        ],
+        [
+          "oil",
+          "Oil temperature"
+        ],
+        [
+          "coolant",
+          "Coolant temperature"
+        ],
+        [
+          "outside",
+          "Outside temperature"
+        ],
+        [
+          "boost",
+          "Boost"
+        ],
+        [
+          "off",
+          "Nothing"
+        ]
+      ]
+    },
+    {
+      "key": "row3",
+      "label": "My values: line 2",
+      "type": "choice",
+      "default": "oil",
+      "group": "Right side",
+      "options": [
+        [
+          "gear",
+          "Gear"
+        ],
+        [
+          "range",
+          "Range"
+        ],
+        [
+          "fuel",
+          "Fuel in tank"
+        ],
+        [
+          "oil",
+          "Oil temperature"
+        ],
+        [
+          "coolant",
+          "Coolant temperature"
+        ],
+        [
+          "outside",
+          "Outside temperature"
+        ],
+        [
+          "boost",
+          "Boost"
+        ],
+        [
+          "off",
+          "Nothing"
+        ]
+      ]
+    },
+    {
+      "key": "page_own",
+      "label": "Page: My values",
+      "type": "choice",
+      "default": "on",
+      "group": "Pages the BC button goes through",
+      "options": [
+        [
+          "on",
+          "On"
+        ],
+        [
+          "off",
+          "Off"
+        ]
+      ]
+    },
+    {
+      "key": "page_trip",
+      "label": "Page: Trip",
+      "type": "choice",
+      "default": "on",
+      "group": "Pages the BC button goes through",
+      "options": [
+        [
+          "on",
+          "On"
+        ],
+        [
+          "off",
+          "Off"
+        ]
+      ]
+    },
+    {
+      "key": "page_media",
+      "label": "Page: Now playing",
+      "type": "choice",
+      "default": "on",
+      "group": "Pages the BC button goes through",
+      "options": [
+        [
+          "on",
+          "On"
+        ],
+        [
+          "off",
+          "Off"
+        ]
+      ]
+    },
+    {
+      "key": "page_tyres",
+      "label": "Page: Tyre pressures",
+      "type": "choice",
+      "default": "on",
+      "group": "Pages the BC button goes through",
+      "options": [
+        [
+          "on",
+          "On"
+        ],
+        [
+          "off",
+          "Off"
+        ]
+      ]
+    },
+    {
+      "key": "page_sport",
+      "label": "Page: Power, torque and boost",
+      "type": "choice",
+      "default": "on",
+      "group": "Pages the BC button goes through",
+      "options": [
+        [
+          "on",
+          "On"
+        ],
+        [
+          "off",
+          "Off"
+        ]
+      ]
+    },
+    {
+      "key": "page_gforce",
+      "label": "Page: G-force",
+      "type": "choice",
+      "default": "on",
+      "group": "Pages the BC button goes through",
+      "options": [
+        [
+          "on",
+          "On"
+        ],
+        [
+          "off",
+          "Off"
+        ]
+      ]
+    },
+    {
+      "key": "cruise",
+      "label": "With cruise control on",
+      "type": "choice",
+      "default": "auto",
+      "reset": 1,
+      "group": "Trial",
+      "options": [
+        [
+          "auto",
+          "Keep the big map (BMW's view with ACC)"
+        ],
+        [
+          "keep",
+          "Always keep the big map"
+        ],
+        [
+          "aside",
+          "The usual map (BMW's driving view shows)"
+        ]
+      ]
+    },
+    {
+      "key": "grid",
+      "label": "Grid for measuring",
+      "type": "choice",
+      "default": "off",
+      "group": "Trial",
+      "options": [
+        [
+          "off",
+          "Off"
+        ],
+        [
+          "on",
+          "On (lines every 100 px)"
+        ]
+      ]
+    }
+  ],
+  "config": {
+    "media": {
+      "candidates": [
+        {
+          "iface": "de.bmw.infotainment.hmi.hmimediastate.HmiMediaState",
+          "instance": "HMI_CID",
+          "field": "playerMetadata",
+          "lines": [
+            {
+              "text": "firstLineText",
+              "type": "firstLineType"
+            },
+            {
+              "text": "secondLineText",
+              "type": "secondLineType"
+            }
+          ],
+          "comment": "instance HMI_CID (= 1; the SOME/IP generator wants catalog instance names): the media state the centre screen shows, any source (CarPlay, Bluetooth, USB, radio); line types TITLE/ARTIST/ALBUM"
+        },
+        {
+          "iface": "de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer",
+          "instance": "CarPlayMedia",
+          "field": "currentItemMetadata",
+          "keyed": {
+            "key": "key",
+            "value": "value"
+          },
+          "comment": "instance CarPlayMedia (= 10): MetadataArray [{key: TITLE(3)/ARTIST(5)/ALBUM(7), value}]; other instances: ExternalDeviceBtA 4, UsbFrontA 2, AndroidAutoProjected 41"
+        }
+      ]
+    }
+  },
+  "license": "GPL-3.0-or-later"
+}

@@ -1,0 +1,130 @@
+<!doctype html><meta charset="utf-8">
+<!-- Bakes the letters (Barlow, SIL OFL 1.1) and the dials' faces into R8 pictures: tools/bake.sh -> apps/map_to/letters/*.json -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@400;500;600&family=Michroma&family=Titillium+Web:wght@600&family=Saira:wght@500;600&family=Jost:wght@400;500&family=Chakra+Petch:wght@400;500;600&family=Barlow+Condensed:wght@500;600&family=Montserrat:wght@400;500&family=Unbounded:wght@400;500;600&family=Sora:wght@300;400&display=block">
+<pre id="o"></pre><script src="../apps/map_to/bmwcurve.js"></script><script>
+const b64 = (a) => { let s = ''; for (let i = 0; i < a.length; i += 32768) s += String.fromCharCode.apply(null, a.subarray(i, i + 32768)); return btoa(s); };
+const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c.getContext('2d', { willReadFrequently: true }); };
+const red = (x, w, h) => { const d = x.getImageData(0, 0, w, h).data, o = new Uint8Array(w * h); for (let i = 0; i < o.length; i++) o[i] = d[i * 4 + 3]; return o; };
+/* ?font=<key>: the same faces and letters in another font (setting "Font"), as tall as the font it stands in for and at
+ * most a little wider, so everything keeps its place */
+const ALT = { montserrat: 'Montserrat', unbounded: 'Unbounded', sora: 'Sora' }, WT = { montserrat: [400, 500, 500], sora: [300, 400, 400] }[new URLSearchParams(location.search).get('font')]          // large, scale, small; none: the weight it stands in for
+, KEY = new URLSearchParams(location.search).get('font'), FAM = ALT[KEY];
+if (KEY && !FAM) throw new Error('no font ' + KEY);
+function ff(css, like, wide) {
+    if (!FAM) return css;
+    const q = /^(\d+) ([\d.]+)px/.exec(css), c = cv(8, 8), m = (f) => { c.font = f; const t = c.measureText(like || '0123456789'); return [t.width, c.measureText('0').actualBoundingBoxAscent]; };
+    const own = (px) => (!WT ? q[1] : wide > 1.3 ? WT[0] : like ? WT[2] : WT[1]) + ' ' + px + "px '" + FAM + "'", a = m(css.replace(q[2] + 'px', '200px')), b = m(own(200));
+    return own((q[2] * Math.min(a[1] / b[1], (wide || 1.02) * a[0] / b[0])).toFixed(2));
+}
+function font(css, size, chars, blur) {
+    // the large numbers a little lighter and wider, the small letters no wider than Barlow's: the lines stay as they are
+    css = size > 100 ? ff(css, '', 1.4) : ff(css, 'Average Coolant Torque Outside 0123456789 km/h', 1);
+    const P = blur * 2 + 2, m = cv(8, 8); m.font = css; const asc = Math.ceil(size * 0.98), desc = Math.ceil(size * 0.3), G = [];
+    for (const ch of chars) {
+        const t = m.measureText(ch), l = Math.floor(-t.actualBoundingBoxLeft), r = Math.ceil(t.actualBoundingBoxRight), a = Math.ceil(t.actualBoundingBoxAscent), d = Math.ceil(t.actualBoundingBoxDescent), w = Math.max(0, r - l), h = Math.max(0, a + d), one = (pad, soft) => {
+            if (!w || !h) return { w: 0, h: 0, d: '' };
+            const W = w + 2 * pad, H = h + 2 * pad, x = cv(W, H); x.font = css; x.fillStyle = '#fff';
+            if (soft) { x.shadowColor = '#000'; x.shadowBlur = blur * 2; x.shadowOffsetX = 5000; for (let i = 0; i < 2; i++) x.fillText(ch, pad - l - 5000, pad + a); } else x.fillText(ch, pad - l, pad + a);
+            return { w: W, h: H, d: b64(red(x, W, H)) };
+        };
+        G.push({ c: ch.codePointAt(0), l, t: asc - a, a: Math.round(t.width), f: one(0, false), s: one(P, true) });
+    }
+    return { line: asc + desc, pad: P, glyphs: G };
+}
+/* one dial's face, 540 x 540: ticks and numbers, white; the middle at 270,270; values run from A0 clockwise over SW degrees */
+const A0 = 78, SW = 222;
+function face(o) {
+    const x = cv(540, 540); x.translate(270, 270); x.fillStyle = x.strokeStyle = '#fff'; x.lineCap = o.cap || 'butt';
+    const a0 = o.round ? 135 : A0, sw = o.round ? 270 : SW, hex = (a) => { const e = Math.abs(((a * 180 / Math.PI % 60) + 60) % 60 - 30); return 1 / Math.cos(e * Math.PI / 180); };
+    const ang = (v) => { const g = (a0 + sw * v / o.max) * Math.PI / 180; return o.mirror && !o.round ? Math.PI - g : g; };
+    for (let v = 0; v <= o.max + 1e-6; v += o.minor) {
+        const major = Math.abs(v / o.major - Math.round(v / o.major)) < 1e-6, k = major ? o.tick : o.small; if (!k) continue;
+        const a = ang(v), c = Math.cos(a), s = Math.sin(a); x.globalAlpha = k[3]; x.lineWidth = k[2]; x.beginPath(); x.moveTo(c * k[0], s * k[0]); x.lineTo(c * k[1], s * k[1]); x.stroke();
+    }
+    x.globalAlpha = o.alpha || 1; x.font = ff(o.font); x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+    for (let v = 0; v <= o.max + 1e-6; v += o.label) { const a = ang(v), t = String(Math.round(v)), m = x.measureText(t); const R = o.hex ? o.r * hex(a) : o.r; x.fillText(t, Math.cos(a) * R, Math.sin(a) * R + m.actualBoundingBoxAscent / 2); }
+    return b64(red(x, 540, 540));
+}
+/* extras.js PATHS: numbers and short ticks outside a straight or bent line, bottom to top; the right side mirrored */
+const PATHS = { curve: { h: 212, x: -204, lean: 0.56 }, sport: { h: 208, x: -200, lean: 0.56 } };
+function path(o) {
+    const x = cv(540, 540), P = PATHS[o.path], sd = o.mirror ? -1 : 1, sl = Math.hypot(1, P.lean); x.translate(270, 270); x.fillStyle = x.strokeStyle = '#fff'; x.textAlign = 'center'; x.font = ff(o.font);
+    const at = (v, d) => { const y = P.h - 2 * P.h * v / o.max; return [sd * (P.x + Math.abs(y) * P.lean - d * sl), y]; };
+    for (let v = 0; v <= o.max + 1e-6; v += o.minor) { const major = Math.abs(v / o.label - Math.round(v / o.label)) < 1e-6, a = at(v, 7), b = at(v, major ? 17 : 12); x.globalAlpha = major ? 1 : 0.55; x.lineWidth = major ? 2.6 : 1.6; x.beginPath(); x.moveTo(...a); x.lineTo(...b); x.stroke(); }
+    x.globalAlpha = 1;
+    for (let v = 0; v <= o.max + 1e-6; v += o.label) { const t = String(v), m = x.measureText(t), q = at(v, 22); x.fillText(t, q[0] - sd * m.width / 2, q[1] + m.actualBoundingBoxAscent / 2); }
+    return b64(red(x, 540, 540));
+}
+/* extras.js VOLVO: marks and numbers outside a short arc, the right side mirrored */
+function side(o) {
+    const x = cv(540, 540), A = 118, W = 124; x.translate(270, 270); x.fillStyle = x.strokeStyle = '#fff'; x.textAlign = 'center'; x.font = ff("500 24px 'Barlow'"); x.lineCap = 'round';
+    const ang = (v) => { const g = (A + W * o.at(v)) * Math.PI / 180; return o.mirror ? Math.PI - g : g; };
+    for (let v = 0; v <= o.max + 1e-6; v += o.minor) { const big = o.labels.indexOf(v) >= 0, a = ang(v), c = Math.cos(a), s = Math.sin(a); x.globalAlpha = big ? 1 : 0.7; x.lineWidth = big ? 3 : 2.2; x.beginPath(); x.moveTo(c * 215, s * 215); x.lineTo(c * (big ? 223 : 219), s * (big ? 223 : 219)); x.stroke(); }
+    x.globalAlpha = 1;
+    for (const v of o.labels) { const a = ang(v), m = x.measureText(String(v)), R = 232 + Math.abs(Math.cos(a)) * m.width / 2; x.fillText(String(v), Math.cos(a) * R, Math.sin(a) * (R + 6) + m.actualBoundingBoxAscent / 2); }
+    return b64(red(x, 540, 540));
+}
+/* BMW's own scales: the face of one side (QUAD, R8) */
+const C = BmwCurve, Q = C.QUAD;
+function stock(o) {
+    const x = cv(Q.w, Q.h), M = (px) => (o.right ? Q.w - (px - Q.x) : px - Q.x), Y = (py) => py - Q.y; x.strokeStyle = x.fillStyle = '#fff';
+    const tick = (t, a, b, w, al) => { const p = C.at(t); x.globalAlpha = al; x.lineWidth = w; x.beginPath(); x.moveTo(M(p.x + p.nx * a), Y(p.y + p.ny * a)); x.lineTo(M(p.x + p.nx * b), Y(p.y + p.ny * b)); x.stroke(); };
+    for (let i = 0; i <= 7; i++) { tick(i / 7, o.major[0], o.major[1], o.major[2], 1); if (i < 7) for (let k = 1; k < o.parts; k++) tick((i + k / o.parts) / 7, o.minor[0], o.minor[1], o.minor[2], k * 2 === o.parts ? 0.85 : 0.55); }
+    x.globalAlpha = 1; x.font = ff(o.font, '', 1.2); x.textAlign = 'center';
+    for (let i = 0; i <= 7; i++) { const p = C.at(i / 7), t = String(o.right ? i : C.SPEEDS[i]), m = x.measureText(t), w = m.width / 2, h = m.actualBoundingBoxAscent / 2, off = o.off + Math.abs(p.nx) * w * 0.9 + Math.abs(p.ny) * h * 0.6; const tx = M(p.x + p.nx * off), ty = Y(p.y + p.ny * off) + h; x.save(); if (o.slant) x.transform(1, 0, -o.slant, 1, o.slant * (ty - h), 0); x.fillText(t, tx, ty); x.restore(); if (o.bold) { x.lineWidth = o.bold; x.lineJoin = 'round'; x.strokeText(t, tx, ty); } }
+    return b64(red(x, Q.w, Q.h));
+}
+/* the field, half size, RGBA: r the place along the scale, g the same finely (a triangle wave, 16 to the length), b the
+ * distance inwards from the line (-20..60 px), a where BMW's dial is (what must be covered) */
+function field() {
+    const W = Q.w / 2, H = Q.h / 2, out = new Uint8Array(W * H * 4), S = [], N = 900;
+    for (let i = 0; i <= N; i++) { const t = -0.05 + 1.1 * i / N, p = C.at(t); S.push([p.x, p.y, t, p.nx, p.ny]); }
+    const g = cv(W, H); g.scale(0.5, 0.5); g.translate(-Q.x, -Q.y); g.beginPath(); for (let i = 0; i <= 200; i++) { const p = C.at(i / 200); g.lineTo(p.x - p.nx * 6, p.y - p.ny * 6); } g.lineTo(Q.x + Q.w + 20, 20); g.lineTo(Q.x + Q.w + 20, 649); g.closePath(); g.fill();
+    const A = red(g, W, H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const px = Q.x + x * 2 + 1, py = Q.y + y * 2 + 1; let b = 1e9, k = 0;
+        for (let i = 0; i <= N; i += 6) { const d = (S[i][0] - px) ** 2 + (S[i][1] - py) ** 2; if (d < b) { b = d; k = i; } }
+        for (let i = Math.max(0, k - 6); i <= Math.min(N, k + 6); i++) { const d = (S[i][0] - px) ** 2 + (S[i][1] - py) ** 2; if (d < b) { b = d; k = i; } }
+        const s = S[k], a = S[Math.max(0, k - 1)], c = S[Math.min(N, k + 1)], ex = c[0] - a[0], ey = c[1] - a[1], u = ((px - a[0]) * ex + (py - a[1]) * ey) / (ex * ex + ey * ey), t = Math.min(1.05, Math.max(-0.05, a[2] + (c[2] - a[2]) * Math.min(1, Math.max(0, u)))), n = (t + 0.05) / 1.1;
+        const d = (px - s[0]) * s[3] + (py - s[1]) * s[4], f = n * 16 % 2, o = (y * W + x) * 4;
+        out[o] = Math.round(n * 255); out[o + 1] = Math.round((f > 1 ? 2 - f : f) * 255); out[o + 2] = Math.round(Math.min(1, Math.max(0, (d + 20) / 80)) * 255); out[o + 3] = A[y * W + x];
+    }
+    return b64(out);
+}
+(async () => {
+    const VN = 'àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ', text = ' 0123456789.,-/:()&\'"!?+%°×·…ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz' + VN + VN.toUpperCase();
+    const F = { big: "500 150px 'Barlow Semi Condensed'", text: "500 40px 'Barlow Semi Condensed'" };
+    for (const k in F) await document.fonts.load(F[k], text); await document.fonts.load("500 26px 'Barlow'", '0'); await document.fonts.load("400 26px 'Barlow'", '0'); await document.fonts.load("600 26px 'Barlow'", '0'); await document.fonts.load("400 26px 'Michroma'", '0'); await document.fonts.load("600 26px 'Barlow Condensed'", '0'); await document.fonts.load("600 36px 'Barlow'", '0'); for (const f of ["600 26px 'Titillium Web'", "500 26px 'Saira'", "600 26px 'Saira'", "400 26px 'Jost'", "500 26px 'Jost'", "600 26px 'Chakra Petch'"]) if (!(await document.fonts.load(f, '0')).length) throw new Error(f);
+    if (FAM) for (const w of WT || [400, 500, 600]) { if (!(await document.fonts.load(w + " 40px '" + FAM + "'", text)).length) throw new Error(FAM); }
+    const S = (o) => Object.assign({ max: 260, major: 20, minor: 10, label: 40 }, o), T = (o) => Object.assign({}, o, { max: 7, major: 1, minor: 0.5, label: 1, mirror: true }), both = (o) => ({ speed: stock(o), revs: stock(Object.assign({ right: true }, o)) }), lux = (o) => ({ speed: face(Object.assign({ max: 260, major: 20, minor: 20, label: 20, round: 1 }, o)), revs: face(Object.assign({}, o, { max: 7, major: 1, minor: o.fine || 1, label: 1, round: 1, font: o.font.replace(/(\d+)px/, (m, n) => Math.round(n * 1.35) + 'px') })) }), along = (o) => ({ speed: path(Object.assign({ max: 260, minor: 20, label: 40 }, o)), revs: path(Object.assign({ max: 7, minor: 0.5, label: 1, mirror: true }, o)) }), two = (o) => ({ speed: face(S(o)), revs: face(T(o)) });
+    const out = { font: { big: font(F.big, 150, '0123456789-.DSMPRN m', 9), text: font(F.text, 40, text, 5) }, face: {
+        arc: two({ tick: [220, 233, 2.4, 0.95], small: [226, 233, 1.6, 0.5], r: 194, font: "500 25px 'Barlow'", alpha: 0.95 }),
+        blade: two({ tick: null, small: null, r: 196, font: "600 26px 'Barlow'", alpha: 0.95 }),
+        segments: two({ tick: [214, 222, 2.6, 0.9], small: null, r: 190, font: "600 24px 'Barlow'", alpha: 0.95 }),
+        needle: two({ tick: [232, 256, 3.2, 1], small: [243, 256, 1.6, 0.6], r: 204, font: "500 29px 'Barlow'" }),
+        classic: two({ minor: 10, tick: [226, 250, 3.4, 1], small: [234, 250, 2, 0.75], r: 201, label: 20, font: "600 25px 'Barlow Condensed'" }),
+        dots: two({ tick: null, small: null, r: 212, font: "500 24px 'Barlow'", alpha: 0.92 }),
+        comet: two({ tick: [262, 266, 3, 0.9], small: null, r: 194, font: "500 25px 'Barlow'", alpha: 0.95 }),
+        stock: both({ major: [2, 30, 3, 0], minor: [4, 14, 1.8], parts: 8, off: 58, font: "500 38px 'Barlow'" }),
+        plus: both({ major: [2, 26, 3.2, 0], minor: [4, 14, 1.8], parts: 4, off: 56, font: "500 38px 'Barlow'" }),
+        m: both({ major: [10, 40, 3.4, 0], minor: [10, 20, 2], parts: 4, off: FAM ? 64 : 60, font: FAM ? "500 38px 'Barlow'" : "400 28px 'Michroma'", bold: FAM ? 0 : 1.3 }),
+        audi: lux({ minor: 5, fine: 0.25, tick: [228, 251, 2.6, 1], small: [239, 251, 1.4, 0.7], r: 202, font: "500 22px 'Saira'" }),
+        audi_rs: lux({ tick: null, small: null, r: 189, font: "600 24px 'Saira'" }),
+        porsche: lux({ minor: 10, fine: 0.5, tick: [226, 253, 5, 1], small: [240, 253, 2.6, 0.95], r: 199, font: "600 27px 'Titillium Web'" }),
+        porsche_classic: lux({ minor: 10, fine: 0.5, tick: [224, 247, 4, 1], small: [234, 247, 2.4, 1], r: 201, font: "500 24px 'Jost'" }),
+        mercedes: lux({ minor: 5, fine: 0.25, tick: [232, 248, 2, 1], small: [241, 248, 1.1, 0.6], r: 205, font: "400 23px 'Jost'" }),
+        ferrari: lux({ minor: 10, fine: 0.5, tick: [226, 250, 4, 1], small: [237, 250, 2.4, 1], r: 200, font: "600 26px 'Saira'" }),
+        bentley: lux({ minor: 5, fine: 0.25, tick: [222, 242, 2.8, 1], small: [222, 231, 1.3, 0.85], r: 200, font: "500 23px 'Jost'" }),
+        lamborghini: lux({ tick: null, small: null, r: 172, hex: 1, font: "600 23px 'Chakra Petch'" }),
+        gemelli: both({ major: [3, 26, 2.8, 0], minor: [3, 14, 1.6], parts: 4, off: 60, slant: 0.2, font: "600 36px 'Barlow'" }),
+        sport: along({ path: 'sport', font: "500 25px 'Saira'" }),
+        volvo: { speed: side({ at: (v) => (v <= 20 ? v / 20 * 0.16 : v <= 180 ? 0.16 + (v - 20) / 160 * 0.68 : 0.84 + (v - 180) / 80 * 0.16), max: 260, minor: 10, labels: [0, 20, 60, 100, 140, 180, 260] }), revs: side({ at: (v) => v / 7, max: 7, minor: 0.5, labels: [0, 1, 2, 3, 4, 5, 6, 7], mirror: 1 }) },
+        navi: two({ tick: [250, 258, 2, 0.95], small: [250, 255, 1.4, 0.6], r: 210, font: "500 24px 'Barlow'", alpha: 0.95 }),
+        curve: along({ path: 'curve', font: "500 27px 'Barlow'" }),
+        aviator: lux({ minor: 10, fine: 0.5, tick: [204, 219, 4.2, 1], small: [211, 219, 2.2, 0.9], r: 184, label: 20, font: "600 23px 'Barlow Condensed'" }),
+        neon: lux({ tick: [226, 234, 2.2, 0.9], small: null, r: 203, font: "500 23px 'Saira'" }),
+        chrono: lux({ minor: 5, fine: 0.25, tick: [230, 247, 3, 1], small: [239, 247, 1.4, 0.9], r: 206, font: "500 23px 'Jost'" }),
+        minimal: two({ tick: null, small: null, r: 214, font: "400 23px 'Barlow'", alpha: 0.85 }) }, field: field() };
+    document.getElementById('o').textContent = 'BAKED' + JSON.stringify(out) + 'END'; document.title = 'done';
+})();
+</script>

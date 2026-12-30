@@ -1,0 +1,14 @@
+# the kit symlink tools/kitpath.js makes for host previews; the kit is copied in at build
+apps/hud_widgets/kit
+previews/
+dist/
+node_modules/
+.DS_Store
+_sync/
+
+# Xcode
+xcuserdata/
+*.xcuserstate
+
+# local API key for dwaze-backend — never publish (release.sh pushes committed source publicly)
+ios/HUDLink/Sources/Secrets.swift

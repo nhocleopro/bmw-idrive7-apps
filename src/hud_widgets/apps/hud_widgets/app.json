@@ -1,0 +1,913 @@
+{
+  "id": "hud_widgets",
+  "title": "HUD Widgets",
+  "description": "On the head-up display, for a moment when it matters: the speed limit sign, the next prohibition or mandatory sign and turn-by-turn from the iPhone, and the song that just started",
+  "version": "0.7.3",
+  "vendor": "custom",
+  "loggingId": "OAHW",
+  "iconGlyph": "hud",
+  "autostart": true,
+  "signals": {
+    "de.bmw.infotainment.vehicle.Vehicle2": {
+      "statusCarSpeed2": "rs"
+    },
+    "de.bmw.infotainment.KombiIF": {
+      "_optional": "BMW's own HUD settings, logged when they change",
+      "statusHUDSelection": "rs",
+      "configurationHUD": "rs"
+    },
+    "de.bmw.infotainment.hmi.hmimediastate.HmiMediaState": {
+      "_optional": "the song that just started (media.js); the media link log (mediawatch.js): source selected, progress",
+      "_instances": "HMI_CID",
+      "playerMetadata": "rs",
+      "menu": "rs",
+      "trackProgress": "rs"
+    },
+    "de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer": {
+      "_optional": "the song that just started (media.js); the media link log (mediawatch.js): state, next/prev capability, player app, device, time",
+      "_instances": "CarPlayMedia",
+      "currentItemMetadata": "rs",
+      "playerState": "rs",
+      "playerCapabilities": "rs",
+      "thirdPartyMode": "rs",
+      "deviceInfo": "rs",
+      "currentItemTime": "rs"
+    },
+    "de.bmw.infotainment.a4a.carplay.CarPlayManager": {
+      "_optional": "hide the readouts while CarPlay projects its guidance (nav.js); Siri / call state for the media link log (mediawatch.js)",
+      "_instances": "CarPlayManagerInst1",
+      "projectedSpeechActive": "rs",
+      "projectedTelephonyActive": "rs",
+      "projectedGuidanceActive": "rs"
+    },
+    "de.bmw.infotainment.navigation.positioning.Positioning": {
+      "_optional": "does the car give an app its position? (position.js probe; the navigation's own fix)",
+      "_instances": "Main_Instance",
+      "currentLocation": "s",
+      "rawPositionData": "s"
+    },
+    "de.bmw.infotainment.displaydataserver.DisplayDataServer": {
+      "_optional": "cruise control on the HUD (values.js logs it; setting hudCruise can hand the HUD area back)",
+      "_instances": "1",
+      "functionalLibraryData": "rs"
+    }
+  },
+  "config": {
+    "comment": "raw -> raw * factor + offset.",
+    "scaling": {
+      "speed": {
+        "factor": 0.015625,
+        "offset": 0,
+        "invalid": 65535
+      }
+    },
+    "media": {
+      "comment": "Where the playing track comes from (media.js). candidates: [{iface, instance, field, title, artist, album}] - SOME/IP interface, event field and the names (dotted paths) of the title / artist / album inside it; add the interface to \"signals\" with \"_optional\" too. Empty until the source is found on a car (sigdoc.py / Live Data Signals page). Meanwhile data/nowplaying.json {\"title\",\"artist\"} shows a toast when rewritten, and the Test song toast button shows a sample.",
+      "candidates": [
+        {
+          "iface": "de.bmw.infotainment.hmi.hmimediastate.HmiMediaState",
+          "instance": "HMI_CID",
+          "field": "playerMetadata",
+          "lines": [
+            {
+              "text": "firstLineText",
+              "type": "firstLineType"
+            },
+            {
+              "text": "secondLineText",
+              "type": "secondLineType"
+            }
+          ],
+          "comment": "instance HMI_CID (= 1; the SOME/IP generator wants catalog instance names): the media state the centre screen shows, any source (CarPlay, Bluetooth, USB, radio); line types TITLE/ARTIST/ALBUM"
+        },
+        {
+          "iface": "de.bmw.infotainment.entertainment.mediaplayer.MediaPlayer",
+          "instance": "CarPlayMedia",
+          "field": "currentItemMetadata",
+          "keyed": {
+            "key": "key",
+            "value": "value"
+          },
+          "comment": "instance CarPlayMedia (= 10): MetadataArray [{key: TITLE(3)/ARTIST(5)/ALBUM(7), value}]; other instances: ExternalDeviceBtA 4, UsbFrontA 2, AndroidAutoProjected 41"
+        }
+      ]
+    },
+    "phone": {
+      "comment": "phone.js: the iPhone pushes JSON to the head unit over the CarPlay Wi-Fi (172.16.222.97, TCP 9871/9874/9877 are open in BMW's nft; measured on the X3 G01 2026-11-10). Message: {t: <code from the page>, limit, speed, heading, lat, lon, cam: {dist, limit, type}}. tools/phone_sim.py sends a test drive from a Mac on the same Wi-Fi or via SSH port-forward. 0.3.3: GET /log?t=<code>&file=app|prev|render|waze&lines=N&grep=text gives the tail of the app's log (or cluster-render's status) to the phone, see ios/HUDLink.",
+      "toVerify": [
+        "de.bmw.infotainment.navigation.externalize.adasng.CCP effectiveSpeedLimit / speedLimitUnit (instance name unknown: sigdoc.py)",
+        "de.bmw.dass.TrafficSignRecognition (instance name unknown)",
+        "de.bmw.infotainment.navigation.ADAS speedLimitProfileNavGraph2 (instance 1)"
+      ]
+    }
+  },
+  "screens": [
+    {
+      "name": "MAIN",
+      "kind": "canvas",
+      "title": "HUD Widgets",
+      "buttons": [
+        [
+          "BTN_TOAST",
+          "Test song toast"
+        ],
+        [
+          "BTN_LIMIT",
+          "Test speed limit sign"
+        ],
+        [
+          "BTN_ROAD",
+          "Test road sign"
+        ],
+        [
+          "BTN_NAV",
+          "Test navigation card"
+        ],
+        [
+          "BTN_HUD",
+          "HUD on / off"
+        ],
+        [
+          "BTN_SETTINGS",
+          "Settings"
+        ]
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "key": "hud",
+      "label": "Show on HUD",
+      "type": "choice",
+      "default": "on",
+      "group": "HUD",
+      "options": [
+        [
+          "on",
+          "On"
+        ],
+        [
+          "off",
+          "Off"
+        ]
+      ],
+      "aliases": {
+        "toast": "on",
+        "test": "on"
+      }
+    },
+    {
+      "key": "autoStart",
+      "label": "Start with the car",
+      "type": "choice",
+      "default": "on",
+      "group": "HUD",
+      "options": [
+        [
+          "on",
+          "On"
+        ],
+        [
+          "off",
+          "Off (when the app is opened)"
+        ]
+      ]
+    },
+    {
+      "key": "hudCruise",
+      "label": "While cruise control shows on the HUD",
+      "type": "choice",
+      "default": "show",
+      "reset": 1,
+      "group": "HUD",
+      "options": [
+        [
+          "show",
+          "Keep showing the signs"
+        ],
+        [
+          "release",
+          "Hold the signs and the card back (BMW's cruise readout has the HUD)"
+        ]
+      ]
+    },
+    {
+      "key": "toast",
+      "label": "Song toast (the track that just started)",
+      "type": "choice",
+      "default": "on",
+      "group": "Song toast",
+      "options": [
+        [
+          "on",
+          "On"
+        ],
+        [
+          "off",
+          "Off"
+        ]
+      ]
+    },
+    {
+      "key": "toastSeconds",
+      "label": "Shown for",
+      "type": "number",
+      "unit": "s",
+      "default": 4,
+      "when": {
+        "toast": "on"
+      },
+      "group": "Song toast",
+      "steps": [
+        3,
+        4,
+        6,
+        8
+      ]
+    },
+    {
+      "key": "toastPos",
+      "label": "Where",
+      "type": "choice",
+      "default": "bottom",
+      "when": {
+        "toast": "on"
+      },
+      "group": "Song toast",
+      "options": [
+        [
+          "bottom",
+          "Above BMW's speed row"
+        ],
+        [
+          "top",
+          "Top of the glass, centred"
+        ]
+      ],
+      "aliases": {
+        "auto": "bottom"
+      }
+    },
+    {
+      "key": "toastAtStart",
+      "label": "Also the track playing when the app starts",
+      "type": "bool",
+      "default": false,
+      "when": {
+        "toast": "on"
+      },
+      "group": "Song toast"
+    },
+    {
+      "key": "phoneLink",
+      "label": "Phone link (speed limit, cameras from the iPhone)",
+      "type": "choice",
+      "default": "off",
+      "group": "Phone link",
+      "options": [
+        [
+          "off",
+          "Off"
+        ],
+        [
+          "on",
+          "On (listen on the CarPlay Wi-Fi)"
+        ]
+      ]
+    },
+    {
+      "key": "phonePort",
+      "label": "Port (open in BMW's firewall)",
+      "type": "choice",
+      "default": "9871",
+      "when": {
+        "phoneLink": "on"
+      },
+      "group": "Phone link",
+      "options": [
+        [
+          "9871",
+          "9871"
+        ],
+        [
+          "9874",
+          "9874"
+        ],
+        [
+          "9877",
+          "9877"
+        ]
+      ]
+    },
+    {
+      "key": "phoneCode",
+      "label": "Require the code from this page",
+      "type": "choice",
+      "default": "off",
+      "when": {
+        "phoneLink": "on"
+      },
+      "group": "Phone link",
+      "options": [
+        [
+          "off",
+          "No (any phone on the CarPlay Wi-Fi)"
+        ],
+        [
+          "on",
+          "Yes (6 characters, shown on the page)"
+        ]
+      ]
+    },
+    {
+      "key": "limitSign",
+      "label": "Speed limit sign on the HUD",
+      "type": "bool",
+      "default": true,
+      "group": "Speed limit sign"
+    },
+    {
+      "key": "limitSignMode",
+      "label": "Show the sign",
+      "type": "choice",
+      "default": "alert",
+      "when": {
+        "limitSign": true
+      },
+      "group": "Speed limit sign",
+      "options": [
+        [
+          "alert",
+          "When the limit changes and when too fast"
+        ],
+        [
+          "always",
+          "Always (BMW's speed moves right, cruise readout hidden)"
+        ]
+      ]
+    },
+    {
+      "key": "limitSignSecs",
+      "label": "After a change, shown for",
+      "type": "number",
+      "unit": "s",
+      "default": 5,
+      "when": {
+        "limitSign": true,
+        "limitSignMode": "alert"
+      },
+      "group": "Speed limit sign",
+      "steps": [
+        3,
+        5,
+        8,
+        12
+      ]
+    },
+    {
+      "key": "limitSignOver",
+      "label": "Too fast from (over the limit)",
+      "type": "number",
+      "unit": "km/h",
+      "default": 3,
+      "when": {
+        "limitSign": true,
+        "limitSignMode": "alert"
+      },
+      "group": "Speed limit sign",
+      "steps": [
+        0,
+        3,
+        5,
+        10
+      ]
+    },
+    {
+      "key": "limitSignSize",
+      "label": "Sign size",
+      "type": "number",
+      "unit": "px",
+      "default": 52,
+      "group": "Speed limit sign",
+      "steps": [
+        44,
+        52,
+        60,
+        68
+      ],
+      "when": {
+        "limitSign": true
+      }
+    },
+    {
+      "key": "limitSignX",
+      "label": "Sign left / right",
+      "type": "number",
+      "unit": "px",
+      "default": 0,
+      "labels": {
+        "0": "Measured"
+      },
+      "group": "Speed limit sign",
+      "steps": [
+        -60,
+        -40,
+        -20,
+        0,
+        20,
+        40,
+        60
+      ],
+      "when": {
+        "limitSign": true
+      }
+    },
+    {
+      "key": "limitSignY",
+      "label": "Sign up / down",
+      "type": "number",
+      "unit": "px",
+      "default": 0,
+      "labels": {
+        "0": "Measured"
+      },
+      "group": "Speed limit sign",
+      "steps": [
+        -30,
+        -20,
+        -10,
+        0,
+        10,
+        20,
+        30
+      ],
+      "when": {
+        "limitSign": true
+      }
+    },
+    {
+      "key": "roadSign",
+      "label": "Prohibition and mandatory signs on the HUD (Halo HUD)",
+      "type": "bool",
+      "default": true,
+      "group": "Road signs"
+    },
+    {
+      "key": "roadSignFrom",
+      "label": "Shown from",
+      "type": "number",
+      "unit": "m",
+      "default": 300,
+      "group": "Road signs",
+      "steps": [
+        100,
+        150,
+        200,
+        300,
+        400,
+        600
+      ],
+      "when": {
+        "roadSign": true
+      }
+    },
+    {
+      "key": "roadSignPos",
+      "label": "Where on the glass",
+      "type": "choice",
+      "default": "limit",
+      "group": "Road signs",
+      "when": {
+        "roadSign": true
+      },
+      "options": [
+        [
+          "limit",
+          "Above the speed limit sign"
+        ],
+        [
+          "limitLeft",
+          "Left of the speed limit sign"
+        ],
+        [
+          "right",
+          "Right of BMW's speed"
+        ],
+        [
+          "above",
+          "Above the speed row, centred"
+        ],
+        [
+          "top",
+          "Top of the glass, centred"
+        ],
+        [
+          "topLeft",
+          "Top left of the glass"
+        ],
+        [
+          "topRight",
+          "Top right of the glass"
+        ]
+      ]
+    },
+    {
+      "key": "roadSignX",
+      "label": "Sign left / right",
+      "type": "number",
+      "unit": "px",
+      "default": 0,
+      "labels": {
+        "0": "Preset"
+      },
+      "group": "Road signs",
+      "steps": [
+        -200,
+        -160,
+        -120,
+        -80,
+        -40,
+        -20,
+        -10,
+        0,
+        10,
+        20,
+        40,
+        80,
+        120,
+        160,
+        200
+      ],
+      "when": {
+        "roadSign": true
+      }
+    },
+    {
+      "key": "roadSignY",
+      "label": "Sign up / down",
+      "type": "number",
+      "unit": "px",
+      "default": 0,
+      "labels": {
+        "0": "Preset"
+      },
+      "group": "Road signs",
+      "steps": [
+        -160,
+        -120,
+        -80,
+        -40,
+        -20,
+        -10,
+        0,
+        10,
+        20,
+        40,
+        80,
+        120,
+        160
+      ],
+      "when": {
+        "roadSign": true
+      }
+    },
+    {
+      "key": "roadSignSize",
+      "label": "Sign size",
+      "type": "number",
+      "unit": "px",
+      "default": 60,
+      "group": "Road signs",
+      "steps": [
+        44,
+        52,
+        60,
+        72,
+        84,
+        96
+      ],
+      "when": {
+        "roadSign": true
+      }
+    },
+    {
+      "key": "roadSignDist",
+      "label": "Distance to the sign",
+      "type": "choice",
+      "default": "below",
+      "group": "Road signs",
+      "when": {
+        "roadSign": true
+      },
+      "options": [
+        [
+          "below",
+          "Below the sign"
+        ],
+        [
+          "right",
+          "Right of the sign"
+        ],
+        [
+          "off",
+          "Not shown"
+        ]
+      ]
+    },
+    {
+      "key": "navCard",
+      "label": "Navigation card on the HUD (CarPilot guidance)",
+      "type": "bool",
+      "default": true,
+      "group": "Navigation card"
+    },
+    {
+      "key": "navStyle",
+      "label": "Arrow style",
+      "type": "choice",
+      "default": "card",
+      "group": "Navigation card",
+      "when": {
+        "navCard": true
+      },
+      "options": [
+        [
+          "card",
+          "Card: arrow, distance, road"
+        ],
+        [
+          "compact",
+          "Compact: arrow and distance"
+        ],
+        [
+          "big",
+          "Big arrow, distance under it"
+        ],
+        [
+          "outline",
+          "Outline arrow, distance, road"
+        ],
+        [
+          "bar",
+          "Card with a countdown bar (last 300 m)"
+        ],
+        [
+          "plate",
+          "Arrow on a dim plate"
+        ]
+      ]
+    },
+    {
+      "key": "navColor",
+      "label": "Arrow colour",
+      "type": "choice",
+      "default": "white",
+      "group": "Navigation card",
+      "when": {
+        "navCard": true
+      },
+      "options": [
+        [
+          "white",
+          "White (cyan within 100 m)"
+        ],
+        [
+          "cyan",
+          "Cyan"
+        ],
+        [
+          "green",
+          "Green"
+        ],
+        [
+          "amber",
+          "Amber"
+        ]
+      ]
+    },
+    {
+      "key": "navPos",
+      "label": "Where on the glass",
+      "type": "choice",
+      "default": "right",
+      "group": "Navigation card",
+      "when": {
+        "navCard": true
+      },
+      "options": [
+        [
+          "right",
+          "Right of BMW's speed"
+        ],
+        [
+          "above",
+          "Above the speed row, centred"
+        ],
+        [
+          "top",
+          "Top of the glass, centred"
+        ],
+        [
+          "topLeft",
+          "Top left of the glass"
+        ],
+        [
+          "topRight",
+          "Top right of the glass"
+        ]
+      ]
+    },
+    {
+      "key": "navCardSize",
+      "label": "Card size",
+      "type": "number",
+      "unit": "px",
+      "default": 72,
+      "group": "Navigation card",
+      "steps": [
+        56,
+        64,
+        72,
+        84,
+        96
+      ],
+      "when": {
+        "navCard": true
+      }
+    },
+    {
+      "key": "navCardX",
+      "label": "Card left / right",
+      "type": "number",
+      "unit": "px",
+      "default": 0,
+      "labels": {
+        "0": "Preset"
+      },
+      "group": "Navigation card",
+      "steps": [
+        -200,
+        -160,
+        -120,
+        -80,
+        -40,
+        -20,
+        0,
+        20,
+        40,
+        80,
+        120
+      ],
+      "when": {
+        "navCard": true
+      }
+    },
+    {
+      "key": "navCardY",
+      "label": "Card up / down",
+      "type": "number",
+      "unit": "px",
+      "default": 0,
+      "labels": {
+        "0": "Preset"
+      },
+      "group": "Navigation card",
+      "steps": [
+        -120,
+        -80,
+        -40,
+        -20,
+        -10,
+        0,
+        10,
+        20,
+        40,
+        80
+      ],
+      "when": {
+        "navCard": true
+      }
+    },
+    {
+      "key": "navDiagram",
+      "label": "Junction diagram in the last 400 m (roads, roundabout, lanes)",
+      "type": "bool",
+      "default": true,
+      "group": "Navigation card",
+      "when": {
+        "navCard": true
+      }
+    },
+    {
+      "key": "navDiagSize",
+      "label": "Junction diagram width",
+      "type": "number",
+      "unit": "px",
+      "default": 300,
+      "reset": 1,
+      "group": "Navigation card",
+      "steps": [
+        240,
+        300,
+        360,
+        440,
+        520
+      ],
+      "when": {
+        "navCard": true,
+        "navDiagram": true
+      }
+    },
+    {
+      "key": "navDiagX",
+      "label": "Junction diagram left / right",
+      "type": "number",
+      "unit": "px",
+      "default": 0,
+      "labels": {
+        "0": "Top right"
+      },
+      "group": "Navigation card",
+      "steps": [
+        -300,
+        -200,
+        -120,
+        -80,
+        -40,
+        -20,
+        0,
+        10
+      ],
+      "when": {
+        "navCard": true,
+        "navDiagram": true
+      }
+    },
+    {
+      "key": "navDiagY",
+      "label": "Junction diagram up / down",
+      "type": "number",
+      "unit": "px",
+      "default": 0,
+      "labels": {
+        "0": "Top of the glass"
+      },
+      "group": "Navigation card",
+      "steps": [
+        -10,
+        0,
+        10,
+        20,
+        40,
+        60,
+        80
+      ],
+      "when": {
+        "navCard": true,
+        "navDiagram": true
+      }
+    },
+    {
+      "key": "theme",
+      "label": "Colour theme (this page)",
+      "type": "choice",
+      "default": "m_tricolour",
+      "group": "Page",
+      "options": [
+        [
+          "m_red",
+          "M Red"
+        ],
+        [
+          "m_tricolour",
+          "M Tricolour"
+        ],
+        [
+          "ice",
+          "Ice White"
+        ],
+        [
+          "amber",
+          "Night Amber"
+        ]
+      ]
+    },
+    {
+      "key": "renderer",
+      "label": "Renderer",
+      "type": "choice",
+      "default": "auto",
+      "group": "Page",
+      "options": [
+        [
+          "auto",
+          "GPU 60 fps (default)"
+        ],
+        [
+          "software",
+          "Software"
+        ]
+      ]
+    }
+  ]
+}
