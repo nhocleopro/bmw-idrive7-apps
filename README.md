@@ -26,6 +26,10 @@ cluster-render và Maps on cluster nằm ở nguồn `robertnisipeanu/idrive-app
 
 ![Big Map trên cụm đồng hồ của xe](images/big-map-xe.jpg)
 
+Thẻ dẫn đường bên phải khi đang chỉ đường: hướng rẽ, khoảng cách, thời gian và quãng đường còn lại (cần HUD Widgets và app iOS; tên đường trong ảnh được làm mờ):
+
+![Thẻ dẫn đường của Big Map](images/big-map-dan-duong-xe.jpg)
+
 Mẫu hai đồng hồ tròn (bản đồ trong ảnh được làm mờ để che vị trí):
 
 ![Big Map, mẫu đồng hồ tròn](images/big-map-xe-dong-ho.jpg)
@@ -37,6 +41,10 @@ Mẫu hai đồng hồ tròn (bản đồ trong ảnh được làm mờ để c
 **BimTube** trên màn iDrive, tên video đủ dấu tiếng Việt:
 
 ![BimTube trên màn hình xe](images/bimtube-xe.jpg)
+
+**Trợ lý BMW** sau một lệnh (ảnh từ màn giả lập, số liệu mẫu). Khi ra lệnh bằng nút Mic, trên xe chỉ hiện một thanh nhỏ ở cạnh dưới:
+
+![Trang của Trợ lý BMW](images/tro-ly-bmw.png)
 
 Một số mẫu khác của Big Map (ảnh dựng trên máy, bản đồ và số liệu là mẫu):
 
