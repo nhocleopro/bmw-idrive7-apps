@@ -8,7 +8,7 @@
 
 **Cần có:** iDrive 7, cụm 12.3", và từ nguồn `robertnisipeanu/idrive-apps`: cluster-render ≥ 0.8.11, Maps on cluster ≥ 0.14.5 (map nét từ 0.10.0 và 0.18.0).
 
-Map của điện thoại (Maps on cluster) phủ rộng trên cụm đồng hồ iDrive 7, nằm sau đồng hồ do app vẽ (27 mẫu, chọn ngay trên trang của app). Không dùng bản fork nào.
+Map của điện thoại (Maps on cluster) phủ rộng trên cụm đồng hồ iDrive 7, nằm sau đồng hồ do app vẽ (30 mẫu, chọn ngay trên trang của app). Không dùng bản fork nào.
 
 - `bigmap.js` xin cluster-render đặt map lên panel (host from layers) với cỡ riêng (`map_to/wide`, 1488x624), đăng ký qua `cluster_map_layouts.js`.
 - `geometry.js`: chỗ của map và luật vẽ. Panel được trộn **thẳng lên hình BMW**, nên không lớp nào được "xóa" (trên X3 nó tô thành màu đen, che xăng, nước, giờ, nhiệt độ). Không vẽ gì từ y 646 xuống: che chữ P/R/N/D ở đó thì cụm tự vẽ một ô đen ở bên phải. Map dừng ở x 216 và 1704 để chừa kim xăng và nhiệt độ nước.
@@ -19,6 +19,7 @@ Map của điện thoại (Maps on cluster) phủ rộng trên cụm đồng h�
 - `design.js`: dải tốc độ và vòng tua do app vẽ. Ba kiểu theo đồng hồ gốc BMW (Original blue, Original red, M) và tám kiểu tròn (Arc, Blade, Segments, Needle, Minimal, Classic, Dots, Comet), cùng nền tối che đồng hồ BMW.
 - Font (0.9.0): Settings → Font, hoặc nút Font trên trang app. Mặc định mỗi kiểu một font riêng; Montserrat và Sora thay số tốc độ, số trên thang và chữ nhỏ, Unbounded chỉ thay số; tên bài hát luôn là Barlow (đủ dấu tiếng Việt). Tạo bằng `tools/bake_font.sh`. cluster-render chỉ cho một app 8 font, nên lúc đổi chỉ giữ số tốc độ cũ.
 - Bốn mẫu (0.13.0), vẽ mới, không lấy ảnh hay mã của tác giả: Gemelli (`design.js`, hai cung theo thang BMW, 9 đèn sang số thay logo M), Sport, Navi và một mẫu theo phong cách Volvo (`extras.js`). Trang lốp chỉ còn số của bốn bánh quanh hình xe, bánh dưới 1,8 bar thì đỏ.
+- Ba mẫu mới (0.15.0, `extras.js`), vẽ mới cho app này: Crystal (vòng pha lê), Chicane (ngoặc xanh/đỏ, mảng màu sau số), Drive 8 (ngoặc bạch kim, dải sáng ấm). Chưa thử trên xe.
 - `extras.js` (0.10.0): bốn mẫu mới Curve, Aviator, Neon, Chrono. `node tools/gallery.js <out.html>`: trang xem đủ các mẫu để chọn giữ hay bỏ.
 - Lớp mờ dưới số tốc độ và phần bên phải (0.12.0): mặc định nhẹ để thấy map; Settings → Shade over the map → Strong khi map nền sáng.
 - Logo M (0.8.2): map che logo M gốc ở giữa phía trên nên app vẽ lại đúng chỗ đó, chỉ với ba kiểu theo đồng hồ BMW (Original blue, Original red, M). Vị trí đo từ ảnh X3.

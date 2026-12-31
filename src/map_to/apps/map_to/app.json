@@ -2,7 +2,7 @@
   "id": "map_to",
   "title": "Big Map",
   "description": "Trial: the phone's map (Maps on cluster) across the instrument cluster, behind a cluster style you pick: BMW's own scales redrawn, round dials, or after other makes. Off until switched on.",
-  "version": "0.14.3",
+  "version": "0.15.0",
   "autostart": true,
   "vendor": "custom",
   "loggingId": "OABM",
@@ -201,6 +201,18 @@
         [
           "navi",
           "Navi (a glowing red arc)"
+        ],
+        [
+          "crystal",
+          "Crystal (rings of cut glass)"
+        ],
+        [
+          "chicane",
+          "Chicane (blue and red brackets, colour panes)"
+        ],
+        [
+          "drive8",
+          "Drive 8 (platinum brackets, warm light)"
         ],
         [
           "aviator",

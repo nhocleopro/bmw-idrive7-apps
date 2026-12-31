@@ -12,7 +12,7 @@ show('gforce'); assert.strictEqual(of(D.CAR_FS).length, 0); assert.strictEqual(o
 look('gemelli'); show('tyres', 5200); assert.strictEqual(of(D.BADGE_FS).length, 0, 'shift lights in place of the badge'); assert.strictEqual(of(D.CAR_FS).length, 1);
 const lights = (rpm) => { show('tyres', rpm); return of(D.SHIFT_FS)[0].u.u_n[0]; };
 assert.deepStrictEqual([800, 4000, 4500, 5200, 6500, 7000].map(lights), [0, 0, 1, 4, 9, 9]); assert.strictEqual(of(D.SHIFT_FS)[0].visible, true);
-['sport', 'volvo', 'navi'].forEach((k) => { look(k); show('tyres'); assert.strictEqual(of(D.SHIFT_FS).length + of(D.BADGE_FS).length, 0, k); assert.strictEqual(of(D.CAR_FS).length, 1); });
+['sport', 'volvo', 'navi', 'crystal', 'chicane', 'drive8'].forEach((k) => { look(k); show('tyres'); assert.strictEqual(of(D.SHIFT_FS).length + of(D.BADGE_FS).length, 0, k); assert.strictEqual(of(D.CAR_FS).length, 1); });
 look('m'); assert.strictEqual(of(D.BADGE_FS).length, 1); show('own'); assert.strictEqual(of(D.CAR_FS).length, 0);
 Array.from(L.values()).filter((l) => l.kind === 'effect').forEach((l) => assert(l.y + l.h <= G.STRIP_Y, 'nothing on the bottom strip'));
 out.drop(); assert.strictEqual(L.size, 0, 'everything given back: ' + Array.from(L.values()).map((l) => l.kind + ' ' + (l.fs || '').length).join()); console.log('PASS looks and pages leave nothing behind');

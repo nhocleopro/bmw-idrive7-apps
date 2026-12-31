@@ -3,7 +3,7 @@
 const assert = require('assert'), A = '../apps/map_to/', D = require(A + 'design'), R = require(A + 'readouts'), P = require(A + 'pages'), spec = require(A + 'app.json');
 const HUB = 158, menu = spec.settings.find((s) => s.key === 'dials').options.map((o) => o[0]);
 assert.deepStrictEqual(menu, Object.keys(D.DIALS), 'menu and looks agree');
-const lux = Object.keys(D.DIALS).filter((k) => D.DIALS[k].lux); assert.strictEqual(lux.length, 15);
+const lux = Object.keys(D.DIALS).filter((k) => D.DIALS[k].lux); assert.strictEqual(lux.length, 18);
 lux.forEach((k) => ['speed', 'revs'].forEach((s) => { const f = R.face(k, s); assert.strictEqual(f.length, 540 * 540, k); assert(f.reduce((n, x) => n + (x > 128), 0) > 800, k + ' ' + s + ' has its print'); }));
 const cars = [{ stage: 'D', gear: 8, range: 1010, oil: 136, avgFuel: 17.4, avgSpeed: 146, tripKm: 1288, tripMin: 1325, tyres: [2.4, 2.4, 2.5, 2.5], tyreTemps: [31, 32, 34, 33], torque: 415, rpm: 6900, boost: 1.8, gLat: 0.3, gLong: -0.2 }];
 const bad = [], C = R.PLACES.lux;

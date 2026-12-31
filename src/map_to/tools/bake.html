@@ -46,13 +46,13 @@ function face(o) {
     return b64(red(x, 540, 540));
 }
 /* extras.js PATHS: numbers and short ticks outside a straight or bent line, bottom to top; the right side mirrored */
-const PATHS = { curve: { h: 212, x: -204, lean: 0.56 }, sport: { h: 208, x: -200, lean: 0.56 } };
+const PATHS = { curve: { h: 212, x: -204, lean: 0.56 }, sport: { h: 208, x: -200, lean: 0.56 }, chicane: { h: 210, x: -197, lean: 0.54 }, drive8: { h: 210, x: -224, lean: 0.60 } };
 function path(o) {
     const x = cv(540, 540), P = PATHS[o.path], sd = o.mirror ? -1 : 1, sl = Math.hypot(1, P.lean); x.translate(270, 270); x.fillStyle = x.strokeStyle = '#fff'; x.textAlign = 'center'; x.font = ff(o.font);
     const at = (v, d) => { const y = P.h - 2 * P.h * v / o.max; return [sd * (P.x + Math.abs(y) * P.lean - d * sl), y]; };
-    for (let v = 0; v <= o.max + 1e-6; v += o.minor) { const major = Math.abs(v / o.label - Math.round(v / o.label)) < 1e-6, a = at(v, 7), b = at(v, major ? 17 : 12); x.globalAlpha = major ? 1 : 0.55; x.lineWidth = major ? 2.6 : 1.6; x.beginPath(); x.moveTo(...a); x.lineTo(...b); x.stroke(); }
+    for (let v = 0; v <= o.max + 1e-6; v += o.minor) { if (o.inner) break; const major = Math.abs(v / o.label - Math.round(v / o.label)) < 1e-6, a = at(v, 7), b = at(v, major ? 17 : 12); x.globalAlpha = major ? 1 : 0.55; x.lineWidth = major ? 2.6 : 1.6; x.beginPath(); x.moveTo(...a); x.lineTo(...b); x.stroke(); }
     x.globalAlpha = 1;
-    for (let v = 0; v <= o.max + 1e-6; v += o.label) { const t = String(v), m = x.measureText(t), q = at(v, 22); x.fillText(t, q[0] - sd * m.width / 2, q[1] + m.actualBoundingBoxAscent / 2); }
+    for (let v = 0; v <= o.max + 1e-6; v += o.label) { const t = String(v), m = x.measureText(t), q = at(v, o.inner ? -o.inner : 22); if (o.inner) q[1] *= 0.94; x.fillText(t, q[0] + (o.inner ? sd : -sd) * m.width / 2, q[1] + m.actualBoundingBoxAscent / 2); }
     return b64(red(x, 540, 540));
 }
 /* extras.js VOLVO: marks and numbers outside a short arc, the right side mirrored */
@@ -118,6 +118,9 @@ function field() {
         lamborghini: lux({ tick: null, small: null, r: 172, hex: 1, font: "600 23px 'Chakra Petch'" }),
         gemelli: both({ major: [3, 26, 2.8, 0], minor: [3, 14, 1.6], parts: 4, off: 60, slant: 0.2, font: "600 36px 'Barlow'" }),
         sport: along({ path: 'sport', font: "500 25px 'Saira'" }),
+        crystal: lux({ tick: null, small: null, r: 179, font: "500 21px 'Saira'" }),
+        chicane: along({ path: 'chicane', font: "400 18px 'Michroma'" }),
+        drive8: along({ path: 'drive8', inner: 53, font: "500 25px 'Barlow'" }),
         volvo: { speed: side({ at: (v) => (v <= 20 ? v / 20 * 0.16 : v <= 180 ? 0.16 + (v - 20) / 160 * 0.68 : 0.84 + (v - 180) / 80 * 0.16), max: 260, minor: 10, labels: [0, 20, 60, 100, 140, 180, 260] }), revs: side({ at: (v) => v / 7, max: 7, minor: 0.5, labels: [0, 1, 2, 3, 4, 5, 6, 7], mirror: 1 }) },
         navi: two({ tick: [250, 258, 2, 0.95], small: [250, 255, 1.4, 0.6], r: 210, font: "500 24px 'Barlow'", alpha: 0.95 }),
         curve: along({ path: 'curve', font: "500 27px 'Barlow'" }),
